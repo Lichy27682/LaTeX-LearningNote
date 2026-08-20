@@ -1,0 +1,146 @@
+@article{bandringa2010immersed,
+  title={Immersed boundary methods (Netherlands: University of Groningen)},
+  author={Bandringa, H},
+  year={2010}
+}
+
+
+@article{PESKIN1972252,
+title = {Flow patterns around heart valves: A numerical method},
+journal = {Journal of Computational Physics},
+volume = {10},
+number = {2},
+pages = {252-271},
+year = {1972},
+issn = {0021-9991},
+doi = {https://doi.org/10.1016/0021-9991(72)90065-4},
+url = {https://www.sciencedirect.com/science/article/pii/0021999172900654},
+author = {Charles S Peskin},
+abstract = {The subject of this paper is the flow of a viscous incompressible fluid in a region containing immersed boundaries which move with the fluid and exert forces on the fluid. An example of such a boundary is the flexible leaflet of a human heart valve. It is the main achievement of the present paper that a method for solving the Navier-Stokes equations on a rectangular domain can now be applied to a problem involving this type of immersed boundary. This is accomplished by replacing the boundary by a field of force which is defined on the mesh points of the rectangular domain and which is calculated from the configuration of the boundary. In order to link the representations of the boundary and fluid, since boundary points and mesh points need not coincide, a semi-discrete analog of the δ function is introduced. Because the boundary forces are of order h−1, and because they are sensitive to small changes in boundary configuration, they tend to produce numerical instability. This difficulty is overcome by an implicit method for calculating the boundary forces, a method which takes into account the displacements that will be produced by the boundary forces themselves. The numerical scheme is applied to the two-dimensional simulation of flow around the natural mitral valve.}
+}
+
+
+@article{LAI2000705,
+title = {An Immersed Boundary Method with Formal Second-Order Accuracy and Reduced Numerical Viscosity},
+journal = {Journal of Computational Physics},
+volume = {160},
+number = {2},
+pages = {705-719},
+year = {2000},
+issn = {0021-9991},
+doi = {https://doi.org/10.1006/jcph.2000.6483},
+url = {https://www.sciencedirect.com/science/article/pii/S0021999100964830},
+author = {Ming-Chih Lai and Charles S. Peskin},
+abstract = {A formally second-order accurate immersed boundary method is presented and tested in this paper. We apply this new scheme to simulate the flow past a circular cylinder and study the effect of numerical viscosity on the accuracy of the computation by comparing the numerical results with those of a first-order method. The numerical evidence shows that the new scheme has less numerical viscosity and is therefore a better choice for the simulation of high Reynolds number flows with immersed boundaries.}
+}
+
+
+@article{GLOWINSKI1998181,
+title = {Distributed Lagrange multiplier methods for incompressible viscous flow around moving rigid bodies},
+journal = {Computer Methods in Applied Mechanics and Engineering},
+volume = {151},
+number = {1},
+pages = {181-194},
+year = {1998},
+note = {Containing papers presented at the Symposium on Advances in Computational Mechanics},
+issn = {0045-7825},
+doi = {https://doi.org/10.1016/S0045-7825(97)00116-3},
+url = {https://www.sciencedirect.com/science/article/pii/S0045782597001163},
+author = {R. Glowinski and T.W. Pan and J. Périaux},
+abstract = {In this article we discuss the application of a distributed Lagrange multiplier based fictitious domain method to the numerical simulation of incompressible viscous flow modelled by the Navier-Stokes equations around moving bodies, we suppose the rigid bodies motion known a priori. The solution method combines finite element approximations, time discretization by operator splitting and conjugate gradient algorithms for the solution of the linearly constrained quadratic minimization problems coming from the splitting method. Numerical experiment results for two-dimensional flow around a moving disk are presented.}
+}
+
+
+@article{LEE2003,
+author = {Lee, Long and LeVeque, Randall J.},
+title = {An Immersed Interface Method for Incompressible Navier--Stokes Equations},
+journal = {SIAM Journal on Scientific Computing},
+volume = {25},
+number = {3},
+pages = {832-856},
+year = {2003},
+doi = {10.1137/S1064827502414060},
+URL = {https://doi.org/10.1137/S1064827502414060},
+eprint = {https://doi.org/10.1137/S1064827502414060},
+abstract = { The method developed in this paper is motivated by Peskin's immersed boundary (IB) method, and allows one to model the motion of flexible membranes or other structures immersed in viscous incompressible fluid using a fluid solver on a fixed Cartesian grid. The IB method uses a set of discrete delta functions to spread the entire singular force exerted by the immersed boundary to the nearby fluid grid points. Our method instead incorporates part of this force into jump conditions for the pressure, avoiding discrete dipole terms that adversely affect the accuracy near the immersed boundary. This has been implemented for the two-dimensional incompressible Navier--Stokes equations using a high-resolution finite-volume method for the advective terms and a projection method to enforce incompressibility. In the projection step, the correct jump in pressure is imposed in the course of solving the Poisson problem. This gives sharp resolution of the pressure across the interface and also gives better volume conservation than the traditional IB method. Comparisons between this method and the IB method are presented for several test problems. Numerical studies of the convergence and order of accuracy are included. }
+}
+
+
+@article{FADLUN200035,
+title = {Combined Immersed-Boundary Finite-Difference Methods for Three-Dimensional Complex Flow Simulations},
+journal = {Journal of Computational Physics},
+volume = {161},
+number = {1},
+pages = {35-60},
+year = {2000},
+issn = {0021-9991},
+doi = {https://doi.org/10.1006/jcph.2000.6484},
+url = {https://www.sciencedirect.com/science/article/pii/S0021999100964842},
+author = {E.A. Fadlun and R. Verzicco and P. Orlandi and J. Mohd-Yusof},
+abstract = {A second-order accurate, highly efficient method is developed for simulating unsteady three-dimensional incompressible flows in complex geometries. This is achieved by using boundary body forces that allow the imposition of the boundary conditions on a given surface not coinciding with the computational grid. The governing equations, therefore, can be discretized and solved on a regular mesh thus retaining the advantages and the efficiency of the standard solution procedures. Two different forcings are tested showing that while the quality of the results is essentially the same in both cases, the efficiency of the calculation strongly depends on the particular expression. A major issue is the interpolation of the forcing over the grid that determines the accuracy of the scheme; this ranges from zeroth-order for the most commonly used interpolations up to second-order for an ad hoc velocity interpolation. The present scheme has been used to simulate several flows whose results have been validated by experiments and other results available in the literature. Finally in the last example we show the flow inside an IC piston/cylinder assembly at high Reynolds number; to our knowledge this is the first example in which the immersed boundary technique is applied to a full three-dimensional complex flow with moving boundaries and with a Reynolds number high enough to require a subgrid-scale turbulence model.}
+}
+
+
+@misc{mohd1997combined,
+  title={Combined immersed-boundary/b-spline methods for simulations of flow in complex geometries Annual Research Briefs, Center of Turbulence Research},
+  author={Mohd-Yosuf, J},
+  year={1997},
+  publisher={Stanford, CA: NASA Ames Res. Center for Turb. Res}
+}
+
+
+@article{KANG20096753,
+title = {Prediction of wall-pressure fluctuation in turbulent flows with an immersed boundary method},
+journal = {Journal of Computational Physics},
+volume = {228},
+number = {18},
+pages = {6753-6772},
+year = {2009},
+issn = {0021-9991},
+doi = {https://doi.org/10.1016/j.jcp.2009.05.036},
+url = {https://www.sciencedirect.com/science/article/pii/S0021999109002915},
+author = {Seongwon Kang and Gianluca Iaccarino and Frank Ham and Parviz Moin},
+keywords = {Immersed boundary, Turbulent flow, Wall-pressure fluctuation, Pressure decoupling constraint, LES, DNS, Space–time correlation},
+abstract = {The objective of this paper is to assess the accuracy and efficiency of the immersed boundary (IB) method to predict the wall pressure fluctuations in turbulent flows, where the flow dynamics in the near-wall region is fundamental to correctly predict the overall flow. The present approach achieves sufficient accuracy at the immersed boundary and overcomes deficiencies in previous IB methods by introducing additional constraints – a compatibility for the interpolated velocity boundary condition related to mass conservation and the formal decoupling of the pressure on this surfaces. The immersed boundary-approximated domain method (IB-ADM) developed in the present study satisfies these conditions with an inexpensive computational overhead. The IB-ADM correctly predicts the near-wall velocity, pressure and scalar fields in several example problems, including flows around a very thin solid object for which incorrect results were obtained with previous IB methods. In order to have sufficient near-wall mesh resolution for LES and DNS computations, the present approach uses local mesh refinement. The present method has been also successfully applied to computation of the wall-pressure space–time correlation in DNS of turbulent channel flow on grids not aligned with the boundaries. When applied to a turbulent flow around an airfoil, the computed flow statistics – the mean/RMS flow field and power spectra of the wall pressure – are in good agreement with experiment.}
+}
+
+
+@article{kang2009accurate,
+  title={Accurate immersed-boundary reconstructions for viscous flow simulations},
+  author={Kang, Seongwon and Iaccarino, Gianluca and Moin, Parviz},
+  journal={AIAA journal},
+  volume={47},
+  number={7},
+  pages={1750--1760},
+  year={2009},
+  doi = {10.2514/1.42187},
+  URL = {https://doi.org/10.2514/1.42187},
+  eprint = {https://doi.org/10.2514/1.42187}
+}
+
+
+@article{Peskin_2002, 
+title={The immersed boundary method}, 
+volume={11}, 
+DOI={10.1017/S0962492902000077}, 
+journal={Acta Numerica}, 
+author={Peskin, Charles S.}, 
+year={2002}, 
+pages={479–517}
+}
+
+
+@article{CHENY20101043,
+title = {The LS-STAG method: A new immersed boundary/level-set method for the computation of incompressible viscous flows in complex moving geometries with good conservation properties},
+journal = {Journal of Computational Physics},
+volume = {229},
+number = {4},
+pages = {1043-1076},
+year = {2010},
+issn = {0021-9991},
+doi = {https://doi.org/10.1016/j.jcp.2009.10.007},
+url = {https://www.sciencedirect.com/science/article/pii/S002199910900552X},
+author = {Yoann Cheny and Olivier Botella},
+keywords = {Incompressible viscous flows, Complex geometries, Immersed boundary methods, Cut-cell methods, Finite volume methods},
+abstract = {This paper concerns the development of a new Cartesian grid/immersed boundary (IB) method for the computation of incompressible viscous flows in two-dimensional irregular geometries. In IB methods, the computational grid is not aligned with the irregular boundary, and of upmost importance for accuracy and stability is the discretization in cells which are cut by the boundary, the so-called “cut-cells”. In this paper, we present a new IB method, called the LS-STAG method, which is based on the MAC method for staggered Cartesian grids and where the irregular boundary is sharply represented by its level-set function. This implicit representation of the immersed boundary enables us to calculate efficiently the geometry parameters of the cut-cells. We have achieved a novel discretization of the fluxes in the cut-cells by enforcing the strict conservation of total mass, momentum and kinetic energy at the discrete level. Our discretization in the cut-cells is consistent with the MAC discretization used in Cartesian fluid cells, and has the ability to preserve the five-point Cartesian structure of the stencil, resulting in a highly computationally efficient method. The accuracy and robustness of our method is assessed on canonical flows at low to moderate Reynolds number: Taylor–Couette flow, flows past a circular cylinder, including the case where the cylinder has forced oscillatory rotations. Finally, we will extend the LS-STAG method to the handling of moving immersed boundaries and present some results for the transversely oscillating cylinder flow in a free-stream.}
+}

@@ -1,0 +1,14 @@
+\renewcommand{\contentsname}{\centering 目\quad 录}
+\renewcommand{\listfigurename}{\centering 插图列表}
+
+
+\shorttoc{\centering 简明目录}{0} %通过宏包shorttoc插入简明目录，目录名“简明目录”，目录最低层级0（即仅显示最大层级）
+\addcontentsline{toc}{part}{简明目录}
+
+\newpage
+
+\tableofcontents %生成目录
+\addcontentsline{toc}{part}{目录} %将“目录”添加到toc(目录)中
+
+\newpage
+\listoffigures %生成插图列表

@@ -1,0 +1,50 @@
+\usepackage[heading=true]{ctex} %中文支持，heading=true可以将样式调为对应中文文档类的格式
+\usepackage{setspace} %行距设置
+\usepackage{fontspec} %字体设置
+\usepackage[normalem]{ulem} %下划线设置，normalem选项保留\emph命令的斜体效果
+\usepackage{xeCJKfntef} %中文下划线设置
+\usepackage{xcolor} %颜色支持
+\usepackage{lmodern} %字体设置，lmodern是Latin Modern字体的缩写，提供了更好的数学符号支持
+
+\usepackage[margin = 1in]{geometry} %页面设置
+%\geometry{a4paper, left=2.5cm, right=2.5cm, top=3cm, bottom=3cm}
+%左右相同时可以简写为 hmargin=2.5cm，上下相同时为 vmargin=3cm，四边相同时为 margin=2.5cm
+
+\usepackage{graphicx} %图片支持
+\usepackage{subcaption} %子图支持
+\usepackage[hidelinks]{hyperref} %超链接支持
+%[]中的参数还可以是colorlinks（将带链接的文字用颜色显示，默认红色），可使用linkcolor=...调节字体颜色
+
+\usepackage{enumitem} %自定义列表编号格式
+
+\usepackage{array} %表格支持
+\usepackage{diagbox} %表格斜线支持
+\usepackage{multirow} %表格多行支持
+\usepackage{booktabs} %表格美化支持(三线表)
+\usepackage{tabularx} %表格自动换行支持
+\usepackage{tabularray} %新式表格支持
+    \UseTblrLibrary{booktabs} %tabularray的booktabs库支持
+    \UseTblrLibrary{amsmath} %排版分数矩阵使用
+\usepackage{rotating} %旋转支持
+
+\usepackage{amsmath} %数学模式
+\usepackage{mathtools} %数学模式增强
+\usepackage{breqn} %自动换行
+\usepackage{amssymb} %数学符号
+\usepackage{amsthm} %定理环境
+\usepackage{cleveref} %自动引用
+
+\usepackage{fancyhdr} %页眉页脚设置
+
+\usepackage[style=gb7714-2015]{biblatex} %参考文献支持
+    \addbibresource{reference.bib} %添加参考文献数据库文件
+% \usepackage{gbt7714} %中文参考文献支持(未引入biblatex宏包时)
+
+\usepackage{imakeidx} %索引
+
+\usepackage{tikz} %绘图，命令行查看文档指令:texdoc pgf
+
+\usepackage{shorttoc} %简明目录
+\usepackage[toc]{multitoc} %多栏目录，[]中的参数填写需要分栏的目录类
+
+\usepackage{wallpaper} %设置背景图片

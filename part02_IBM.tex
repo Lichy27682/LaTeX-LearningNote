@@ -1,0 +1,388 @@
+\part{《浸入边界法的学习与应用》文本测试}
+
+\section{引言}
+对于偏微分方程初边值问题，若考虑区域为规则几何区域，其边界处理可在非格点对齐边界采用离散化近似处理。然而实际工程应用中普遍存在的复杂物理场景，往往涉及到非规则几何边界的精确表征问题。针对此类挑战，传统贴体网格方法（\autoref{fig:body-fitted-mesh}）虽可通过坐标变换实现网格与物理域的精确匹配，但当处理高复杂度几何边界时，其网格生成过程的计算复杂度呈现指数级增长特性，导致计算资源消耗显著增加。这一技术瓶颈推动了浸入边界法\index[noun]{浸入边界法}（Immersed Boundary Method, IBM）\index[noun]{IBM|see{浸入边界法}}的革新性突破——该方法摒弃了传统贴体网格对几何边界与计算网格严格匹配的固有约束，固壁边界可自由穿越笛卡尔网格线（如\autoref{fig:non-body-fitted-mesh}所示）。
+
+\begin{figure}[hbtp!]
+    \centering
+    \begin{minipage}[c]{0.51\textwidth}
+        \centering
+        \includegraphics[width = 0.8\textwidth]{image/贴体网格.jpeg}
+        \caption{非贴体网格}
+        \label{fig:body-fitted-mesh}
+    \end{minipage}
+    %\hfill
+    \begin{minipage}[c]{0.48\textwidth}
+        \centering
+        \includegraphics[width = 0.8\textwidth]{image/非贴体网格.jpeg}
+        \caption{贴体网格}
+        \label{fig:non-body-fitted-mesh}
+    \end{minipage}
+\end{figure}
+
+
+\section{概述}
+自Peskin\index[person]{Peskin}（1972）开创性地提出经典浸入边界法以来\cite{PESKIN1972252}，学界针对不同物理场景的数值模拟需求，相继发展了多种改进方案及特化分支方法。研究表明，基于边界特性的差异化处理策略可显著提升计算效率：对于刚性边界问题，离散直接力法\index[noun]{直接力法}（Discrete /Direct Forcing Approach）\index[noun]{Direct Forcing Approach|see{直接力法}}\index[noun]{Discrete Forcing Approach|see{直接力法}}展现出优异的数值稳定性；而弹性边界情形则适宜采用连续力法\index[noun]{连续力法}（Continuous Forcing Approach）\index[noun]{Continuous Forcing Approach|see{连续力法}}进行动态耦合分析。针对高雷诺数流体运动模拟，虚拟单元法\index[noun]{直接力法!虚拟单元法}（Ghost Cell Method）\index[noun]{直接力法!Ghost Cell Method|see{虚拟单元法}}通过边界外推技术有效解决了复杂流固界面捕捉难题。此外，水平集函数（Level-Set Function）与交错网格（Staggered Grid）相结合的MAC方法，以及其衍生优化方案LS-STAG（Level-Set \& Staggered grid）\index[noun]{直接力法!LS-STAG}耦合方法\cite{CHENY20101043}，进一步拓展了非规则边界处理的理论框架。当前数值方法已呈现显著的场景依赖性特征，其计算精度与效率受制于模型假设与离散策略的适配程度，因此在具体工程问题中需基于流动特性、边界条件及计算资源约束进行多维度的算法优选，这也将成为后续数值方法研究的重要方向。
+
+关于弹性边界，在基础的连续力法之上还衍生出了许多其他方法，如分布式拉格朗日乘子法\index[noun]{连续力法!分布式拉格朗日乘子法}（Distributed Lagrange Multiplier method, DLM）\index[noun]{连续力法!DLM|see{分布式拉格朗日乘子法}} \cite{GLOWINSKI1998181}、浸没边界法\index[noun]{连续力法!浸没边界法}（Immersed Interface Method, IIM）\index[noun]{连续力法!IIM|see{浸没边界法}}\cite{LEE2003}等。而在求解刚性边界的直接力法的框架下，Fadlun\index[person]{Fadlun}等学者\cite{FADLUN200035}创新性地整合了Mohd-Yusof\index[person]{Mohd-Yusof}\cite{mohd1997combined}提出的离散时间强迫方法，并将其成功应用于基于MAC交错网格的三维有限差分求解器。研究结果显示，该方法的计算效率显著优于传统的反馈强迫方法。
+
+本篇论文我们考虑动边界问题，属于弹性边界的一种，因此我们考虑使用连续力法求解N-S方程。Peskin引入了浸没边界方法的概念\cite{PESKIN1972252}，他使用该方法计算心脏瓣膜周围的流动模式。为了计算流体与弹性浸没边界的相互作用，Peskin采用一种混合的欧拉-拉格朗日有限差分法。在这种方法中，流体流动由不可压缩Navier-Stokes方程支配，随后将方程在一个静止的笛卡尔网格上求解。Peskin将弹性边界近似为一组无质量的弹性纤维，并通过一组无质量的点以拉格朗日方式追踪，这些点随局部流体速度移动。这便是浸入边界法最初始、最经典的Peskin方法，属于连续力法的一种。随后2000年Peskin和Lai\index[person]{Lai}又发表了经典方法的改进方法，被称为Peskin二步法（Peskin's two-step algorithm）\index[noun]{Peskin二步法}\cite{LAI2000705}。本篇论文将使用该方法求解N-S方程，具体算法细节会在本文后面的章节详细阐述。
+
+
+\section{算法理论}
+\subsection{问题背景介绍}
+我们考虑不可压缩流体的Navier-Stokes方程\index[noun]{Navier-Stokes方程!不可压缩流体的N-S方程}一般形式：
+\begin{align}
+    \label{eq:N-S_momentum_equation}
+    \rho \left ( \dfrac{\partial \boldsymbol{u}}{\partial t} + \boldsymbol{u}\cdot\nabla\boldsymbol{u}  \right ) + \nabla p - \mu\Delta\boldsymbol{u} = 0\\
+    \label{eq:N-S_incompressible_equation}
+    \nabla\cdot\boldsymbol{u} = 0 \quad in\quad\Omega_f\\
+    \label{eq:N-S_boundary_equation}
+    \boldsymbol{u} = \boldsymbol{u}_\Gamma \quad on\quad\Gamma_b
+\end{align}
+其中$\boldsymbol{u}(x,t)$是流体速度，$p(x,t)$是压力系数$\rho$和$\mu$分别是常数流体密度和粘度。固体物体占据区域 $\Omega_b$，边界用$\Gamma_b$表示，周围的流体区域用$\Omega_f$表示，如\autoref{fig:fluid-sketch}所示。
+
+\begin{figure}[htbp!]
+    \centering
+    \includegraphics[width = 0.4\textwidth]{image/流体示意图.jpg}
+    \caption{流体示意图}
+    \label{fig:fluid-sketch}
+\end{figure}
+
+在方程中，$\boldsymbol{u}\cdot\nabla\boldsymbol{u}$为对流项，$\nabla p$为压力梯度项，$\mu\Delta\boldsymbol{u}$为黏性项，$\rho$为密度。在 IB 方法中，\equationref{eq:N-S_momentum_equation}将在一个非边界一致的笛卡尔网格上离散化，边界条件将通过对\equationref{eq:N-S_boundary_equation}的修改间接施加。一般而言，修改的形式是在控制方程中引入一个强迫函数$f$，用以再现边界的影响。
+
+引入强迫函数会将IB方法分为两类，即连续强迫\index[noun]{连续强迫}（continuous forcing）和离散（或直接）强迫\index[noun]{离散强迫}（discrete/direct forcing）。有时这些方法分别被称为扩散界面方法\index[noun]{连续强迫!扩散界面方法|see{连续强迫}}（diffuse interface methods）\index[noun]{连续强迫!diffuse interface methods|see{连续强迫}}和锐利界面方法\index[noun]{离散强迫!锐利界面方法|see{离散强迫}}（sharp interface methods）\index[noun]{离散强迫!sharp interface methods|see{离散强迫}}\cite{bandringa2010immersed}。将N-S方程处理后如下：
+
+\begin{align}
+    \label{eq:N-S_momentum_Peskin}
+    \rho \left ( \dfrac{\partial \boldsymbol{u}}{\partial t} + \boldsymbol{u}\cdot\nabla\boldsymbol{u}  \right ) + \nabla p - \dfrac{1}{\mathrm{Re}}\Delta\boldsymbol{u} = \boldsymbol{f}\\
+    \label{eq:N-S_incompressible_Peskin}
+    \nabla\cdot\boldsymbol{u} = 0 \quad in\quad\Omega_f\\
+    \label{eq:N-S_boundary_Peskin}
+    \boldsymbol{u} = \boldsymbol{u}_\Gamma \quad on\quad\Gamma_b
+\end{align}
+
+同时为了理想化，我们考虑无滑移条件\index[noun]{无滑移条件}（no-slip condition）\index[noun]{no-slip condition|see{无滑移条件}}。以上方程将成为本文的主要研究对象。
+
+
+
+
+\subsection{算法概述}
+\subsubsection{初始化}
+浸没边界通过一组无质量的弹性纤维表示，由曲线$\boldsymbol{X}(s,t)$描述。这些纤维的位置通过一组无质量的点以拉格朗日方式跟踪，同时满足无滑移条件。我们对全体区域$\Omega$作均匀网格划分，横纵间距为$\Delta x$与$\Delta y$，作为流体区域的欧拉网格。然后在欧拉网格上初始化速度场$\boldsymbol{u}_{i,j}^0$与压力场$p_{i,j}^0$。设当前时刻（第n时间步）边界被离散成的拉格朗日点集为$\{\boldsymbol{X}_k^n\}_{k = 1,\dots,N_b}$，随后可自选内力模型计算出每个拉格朗日点$\boldsymbol{X}_k^n$处的边界内力$\boldsymbol{F}_k^n$。
+
+
+\subsubsection{力扩散}
+为了计算流体与弹性浸没边界的相互作用，\equationref{eq:N-S_momentum_Peskin}右侧添加了体积力项$\boldsymbol{f}(\boldsymbol{x},t)$。使用Dirac-$\delta$函数对边界力$\boldsymbol{F}$刻画得到：
+
+\begin{equation}
+    \label{eq:dirac-F}
+    \boldsymbol{F}(\boldsymbol{x},t) = \int_{\Gamma_b}\boldsymbol{F}(s,t)\delta(\boldsymbol{x} - \boldsymbol{X}(s,t)) ds
+\end{equation}
+
+该刻画的问题在于，边界的位置通常与笛卡尔网格的节点不重合，需要耦合。因此，Peskin 通过一个$\delta_h$函数层定义了力密度$\boldsymbol{f}(\boldsymbol{x},t)$，该层表示浸没边界对流体施加的力\cite{Peskin_2002}。
+
+\begin{equation}
+    \label{eq:dirac-F-spread}
+    \boldsymbol{f}(\boldsymbol{x},t) = \int_{\Gamma_b}\boldsymbol{F}(s,t)\delta_h(\boldsymbol{x} - \boldsymbol{X}(s,t)) ds
+\end{equation}
+
+通过用平滑的分布函数$\delta_h$替代尖锐的$\delta$函数，强迫力被分布在围绕每个拉格朗日点的一圈网格带中（如\autoref{fig:Euler-Lagrange}），这种新的强迫函数将更适合在离散网格上使用。如此一来便不必强求网格贴合到边界上。同时在边界条件较为极端时，扩散后连成一片的弹性力网格矩阵也可以模糊掉丑陋的边界，大大降低工作量，节约算力。
+
+\begin{figure}[htbp!]
+    \centering
+    \includegraphics[width = 0.25\textwidth]{image/欧拉网格下的拉格朗日及其边界内力.png}
+    \caption{欧拉网格下的拉格朗日及其边界内力}
+    \label{fig:Euler-Lagrange}
+\end{figure}
+
+考虑拉格朗日点$\boldsymbol{X}_k^n$处的边界内力$\boldsymbol{F}_k^n$对周围欧拉格点的影响，将\equationref{eq:dirac-F-spread}离散得到：
+
+\begin{equation}
+    \boldsymbol{f}_{i,j}^n = \sum_k\boldsymbol{F}_k^n\delta_h(\dfrac{\boldsymbol{x}_{i,j}^n - \boldsymbol{X}_k^n}{h})\Delta q
+    \label{eq:dirac-F-discrete}
+\end{equation}
+
+过程如下\autoref{fig:boundary-force-before}与\autoref{fig:boundary-force-later}示意所示：
+
+\begin{figure}[htpb!]
+    \centering
+    \begin{minipage}[c]{0.4\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{image/扩散前弹性力.png}
+        \caption{扩散前边界力}
+        \label{fig:boundary-force-before}
+    \end{minipage}
+    \begin{minipage}[c]{0.4\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{image/扩散后弹性力.png}
+        \caption{扩散后边界力}
+        \label{fig:boundary-force-later}
+    \end{minipage}
+\end{figure}
+
+其中扩散分布函数$\delta_h$的选取比较灵活，到目前为止前人也进行过许多尝试，如\autoref{fig:delta_h}所示。
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width = 0.4\textwidth]{image/扩散分布函数.png}
+    \caption{扩散分布函数}
+    \label{fig:delta_h}
+\end{figure}
+
+
+\subsubsection{预测速度场}
+鉴于压力场与速度场的复杂关系，显然不可能直接通过离散\equationref{eq:N-S_momentum_Peskin}得到数值解，因此我们需要先剔除压力项，以此得到方程粗略的预估值，随后再进行修正。即考虑方程：
+
+\begin{equation}
+    \label{eq:N-S_preliminary}
+    \rho \left ( \dfrac{\partial \boldsymbol{u}}{\partial t} + \boldsymbol{u}\cdot\nabla\boldsymbol{u}  \right ) - \dfrac{1}{\mathrm{Re}}\Delta\boldsymbol{u} = \boldsymbol{f}
+\end{equation}
+
+记$\boldsymbol{u} = (u,v)$，同时采用Crank-Nicolson差分格式\index[noun]{Crank-Nicolson差分格式}，故可以解得预测速度场：
+
+\begin{dmath}
+    \label{eq:N-S_preliminary_u}
+    u_{i, j}^{*}=u_{i, j}^{n}-\Delta t\left[u_{i, j}^{n} \frac{u_{i+1, j}^{n}-u_{i-1, j}^{n}}{2 \Delta x}+v_{i, j}^{n} \frac{u_{i, j+1}^{n}-u_{i, j-1}^{n}}{2 \Delta y}-
+    \frac{1}{\mathrm{Re}}\left(\frac{u_{i+1, j}^{n}-2 u_{i, j}^{n}+u_{i-1, j}^{n}}{\Delta x^{2}}+\frac{u_{i, j+1}^{n}-2 u_{i, j}^{n}+u_{i, j-1}^{n}}{\Delta y^{2}}\right)+f_{x, i, j}^{n}\right]\\
+\end{dmath}
+\begin{dmath}
+    \label{eq:N-S_preliminary_v}
+    v_{i, j}^{*}=v_{i, j}^{n}-\Delta t\left[u_{i, j}^{n} \frac{v_{i+1, j}^{n}-v_{i-1, j}^{n}}{2 \Delta x}+v_{i, j}^{n} \frac{v_{i, j+1}^{n}-v_{i, j-1}^{n}}{2 \Delta y}-
+    \frac{1}{\mathrm{Re}}\left(\frac{v_{i+1, j}^{n}-2 v_{i, j}^{n}+v_{i-1, j}^{n}}{\Delta x^{2}}+\frac{v_{i, j+1}^{n}-2 v_{i, j}^{n}+v_{i, j-1}^{n}}{\Delta y^{2}}\right)+f_{y, i, j}^{n}\right]
+\end{dmath}
+
+
+\subsubsection{压力场修正}
+若要通过压力场修正预测步，则考虑下面的定理：
+\begin{theorem}
+    \label{thm:pressure-poisson}
+    考虑下面的Poisson方程：
+    \begin{equation}
+        \label{eq:pressure-poisson}
+        \Delta p^{n+1}=\dfrac{\nabla\cdot\boldsymbol{u^\ast}}{\Delta t}
+    \end{equation}
+    则满足该方程的压力场解$p^{n+1}$可以使速度场修正：$\boldsymbol{u'} = \boldsymbol{u^\ast} - \Delta t\nabla p^{n+1}$满足\equationref{eq:N-S_momentum_Peskin} - \equationref{eq:N-S_boundary_Peskin}，从而得到下一时间步的速度场。
+\end{theorem}
+\begin{proof}
+    [证明]
+    通过带入显然有其满足\equationref{eq:N-S_momentum_Peskin}；由于问题考虑无滑移条件，因此也自然满足\equationref{eq:N-S_boundary_Peskin}.下面仅需证明修正满足\equationref{eq:N-S_incompressible_Peskin}即可。对$u'$取散度可得：
+    \begin{equation*}
+    \begin{split}
+        \nabla\cdot\boldsymbol{u'} 
+        &= \nabla\cdot\boldsymbol{u^\ast} - \Delta t\Delta p^{n+1} \\
+        &= \nabla\cdot\boldsymbol{u^\ast} - \Delta t\cdot\dfrac{\nabla\cdot\boldsymbol{u^\ast}}{\Delta t} \\
+        &= 0
+    \end{split}
+    \end{equation*}
+    证毕。
+\end{proof}
+
+因此，由上\hyperref[thm:pressure-poisson]{\cref{thm:pressure-poisson}}可知，仅需求解Poisson\equationref{eq:pressure-poisson}，随后修正速度场：
+\begin{equation}
+    \label{eq:speed-fix}
+    \boldsymbol{u^{n+1}} = \boldsymbol{u^\ast} - \Delta t\nabla p^{n+1}
+\end{equation}
+即可得到下一时间步的速度场。求解可采用多种方式，如效率最高的快速傅里叶变换\index[noun]{快速傅里叶变换}（FFT\index[noun]{FFT|see{快速傅里叶变换}}，时间复杂度为$O(N\log N)$）；或者Gauss-Seidel迭代\index[noun]{Gauss-Seidel迭代}（时间复杂度为$O(kN^2)$）等效率较次但稳定的古典迭代方法。
+
+
+\subsubsection{更新边界}
+将校正后的速度场通过使用与上面力扩散相同的核函数$\delta_h$从欧拉格点插值到拉格朗日边界点：
+\begin{equation}
+    \label{eq:dirac-U-discrete}
+    \boldsymbol{U}_{k}^{n+1}=\sum_{i, j} \boldsymbol{u}_{i, j}^{n+1} \delta_{h}(\frac{\boldsymbol{x}_{i, j}^{n}-\boldsymbol{X}_{k}^{n}}{h}) h^{2}
+\end{equation}
+随后根据无滑移条件，动边界拉格朗日点处的速度与该处流体的速度相同，因此得到显示更新拉格朗日点位置： 
+\begin{equation}
+    \label{eq:boundary-update}
+    \boldsymbol{X}_{k}^{n+1}=\boldsymbol{X}_{k}^{n}+\Delta t \boldsymbol{U}_{k}^{n+1}
+\end{equation}
+至此，第n+1时间步的内容便全部运算完成。重新回到2.3.1循环即可。
+
+
+
+\subsection{算法总结}
+到此为止我们就推导完了直接力法的算法理论部分。整合一下上面的内容，我们给出Peskin二步法的算法总结：
+\begin{algorithm}
+    [Peskin二步法\cite{LAI2000705}]\,\par
+    \label{algo:peskin-two-step}
+\begin{description}
+    \setcounter{descitem}{0}
+    \descitem{Step} {初始化网格、速度场与压力场，将边界离散为拉格朗日点集。}
+    \descitem{Step} {在第 n 个时间步时，根据力学模型模拟出拉格朗边界日点处的边界内力$F_k^n$，随后选择核函数$\delta_h$依据\equationref{eq:dirac-F-discrete}将其扩散到周围的欧拉流体网格上。}
+    \descitem{Step} {忽略与压力梯度项$\nabla p$，将N-S方程剩余部分作有限差分，根据\equationref{eq:N-S_preliminary_u}与\equationref{eq:N-S_preliminary_v}求得下一时间步速度场的粗略预测$\boldsymbol{u}^\ast$作为预测步。}
+    \descitem{Step} {求解Poisson\equationref{eq:pressure-poisson}解得压力场$p$。}
+    \descitem{Step} {将压力场$p$带入\equationref{eq:speed-fix}完成速度修正，得到下一时间步的速度场。}
+    \descitem{Step} {根据前面选定的核函数将速度场$\boldsymbol{u}^{n+1}$插值耦合到拉格朗日边界点上，并根据速度插值更新边界点。}
+    \descitem{Step} {不断往复Step2 $\sim$ Step6 直至时间步抵达目标时间。}
+\end{description}
+\end{algorithm}
+
+
+
+\section{数值结果}
+\subsection{时间步长选取}
+为方便起见，我们取$\Delta x = \Delta y$，通过计算迎风格式选取时间步长。
+\begin{enumerate}
+    \item 对流项CFL：
+    \begin{equation*}
+        \max(|u|,\left\lvert v\right\rvert)\cdot\dfrac{\Delta t}{\min(\Delta x,\Delta y)} \leqslant 1
+    \end{equation*}
+    \begin{equation}
+        \label{eq:CFL-convection}
+        \frac{\Delta x}{\Delta t} \geqslant \max (|u|,|v|)
+    \end{equation}
+    \item 扩散项CFL：
+    \begin{equation*}
+        \mu \Delta t\left(\frac{1}{\Delta x^{2}}+\frac{1}{\Delta y^{2}}\right) \leqslant 0.5
+    \end{equation*}
+    \begin{equation}
+        \label{eq:CFL-diffusion}
+        \dfrac{4\Delta t}{\Delta x^2} \leqslant \mathrm{Re}
+    \end{equation}
+\end{enumerate}
+综上，程序的时间步长选取为：
+\begin{equation}
+    \label{eq:CFL-NS}
+    \Delta t \leqslant \min \left ( \dfrac{1}{4}\mathrm{Re}\Delta x^2, \dfrac{\Delta x}{\max(|u|,|v|)} \right )
+\end{equation}
+
+
+
+\subsection{运算结果}
+我们采用Github上的某开源代码作为算例进行学习。设流体区域为$\Omega = [0,H_x]\times[0,H_y]$的矩形区域，弹性膜区域记为$\Gamma\subseteq\Omega$，初始状态（t=0）如\autoref{fig:membrane-illustration}中椭圆OAB的区域所示。对椭圆边界$\Gamma_b$的拉格朗日离散如下：
+\begin{equation}
+    \label{eq:membrane-initial}
+    \boldsymbol{X}(s,0)=\left ( \dfrac{H_x}{2} + r_x\cos(2\pi s), \dfrac{H_y}{2} + r_y\sin(2\pi s)\right )
+\end{equation}
+其中s为拉格朗日参数坐标$s\in[0,1]$，$r_x$为半横轴OA，$r_y$为半纵轴OB。
+
+\begin{figure}[htbp!]
+    \centering
+	\begin{tikzpicture}
+		\draw[thick] (-3,-2) rectangle (3,2);
+		\draw[blue, thick] (0,0) ellipse [x radius = 2, y radius = 1];
+		
+		\foreach \place/\x/\y/\name in
+		{
+			right/0/0/O,
+			right/2/0/A,
+			above/0/1/B
+		}
+		{
+			\filldraw[red] (\x,\y) circle (1pt);
+			\node[\place] at (\x,\y) {\name};
+		}
+	\end{tikzpicture}
+    \caption{椭圆膜示意图}
+    \label{fig:membrane-illustration}
+\end{figure}
+
+我们设置初始参数如下：
+\begin{verbatim}
+    % Parameter values. 
+    mu = 0.05;      % Viscosity. 
+    sigma = 0.41;   % Spring constant. 
+    rho = 1;        % Density. 
+    rmin = .35;     % Length of semi-minor axis. 
+    rmax = .25;     % Length of semi-major axis. 
+    L = 0.0;        % Resting length. 
+
+    % Time step and final time. 
+    Tfinal = 1.0; 
+    dt = 0.0001; 
+    NTime = floor(Tfinal./dt)+1;
+\end{verbatim}
+
+
+\subsubsection{结果图像}
+由于一段时间后膜的震荡幅度变小，本文将挑选前 0.0125 秒内不同时间步的膜图像作展示\\
+（见\autoref{fig:membrane-result}）:
+
+%若手动不换行则自动换行，甚是方便
+\begin{figure}[htbp!]
+    \centering
+    \begin{subfigure}{0.3\linewidth}
+        \includegraphics[width = \linewidth]{image/ellipse0.png}
+        \caption{0.0000s}
+        \label{fig:membrane-0000}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}{0.3\linewidth}
+        \includegraphics[width = \linewidth]{image/ellipse1.png}
+        \caption{0.0025s}
+        \label{fig:membrane-0025}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}{0.3\linewidth}
+        \includegraphics[width = \linewidth]{image/ellipse2.png}
+        \caption{0.0050s}
+        \label{fig:membrane-0050}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}{0.3\linewidth}
+        \includegraphics[width = \linewidth]{image/ellipse3.png}
+        \caption{0.0075s}
+        \label{fig:membrane-0075}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}{0.3\linewidth}
+        \includegraphics[width = \linewidth]{image/ellipse4.png}
+        \caption{0.0100s}
+        \label{fig:membrane-0100}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}{0.3\linewidth}
+        \includegraphics[width = \linewidth]{image/ellipse5.png}
+        \caption{0.0125s}
+        \label{fig:membrane-0125}
+    \end{subfigure}
+    \caption{不同时间膜的状态}
+    \label{fig:membrane-result}
+\end{figure}
+
+
+\subsubsection{误差分析}
+由于我们考虑的是浅水模型（不考虑厚度），因此膜面积守恒，由椭圆面积公式可得收敛圆半径的理论解：
+\begin{equation}
+    r_{eq} = \sqrt{r_{max}r_{min}}
+\end{equation}
+本文采用椭圆上所有拉格朗日点到中心的距离的算术平均：
+\begin{equation}
+    r_{avg} = \dfrac{1}{N_b}\sum_{i = 1}^{N_b}{\parallel r_i\parallel}_2
+\end{equation}
+作为监测值监测椭圆的震荡情况。我们将$r_{eq}$与不同网格精度下的$r_{avg}$的时间曲线输出，可以得到\autoref{fig:r_avg}。其中 N 为 x、y 方向下划分的网格数。
+\begin{figure}[htbp!]
+    \centering
+    \includegraphics[width = 0.5\textwidth]{image/半径变化图.jpg}
+    \caption{不同网格精度下椭圆平均半径的震荡曲线}
+    \label{fig:r_avg}
+\end{figure}
+
+可以看到 1s 后椭圆基本收敛，因此我们采用 1s 时间的最后一个时间步作为数值解计算算法的收敛结果与标准解析解的误差。将代码：
+\begin{verbatim}
+    1 − rAv(:, end)/req
+\end{verbatim}
+带入 Matlab 计算可得误差，见\autoref{tab:r_avg-error}。可以看到，误差均低于 0.1\%，故该算法正确且稳定。同时，从表格中也可以得出结论：网格划分越细，精度越高。
+\begin{table}[htbp!]
+    \centering
+    \begin{tblr}
+        {
+            colspec=
+            {
+                X[c]
+                X[c]
+            },
+            width = 0.4\textwidth,
+            hline{1} = {1.5pt},
+            hline{2} = {1pt},
+            hline{5} = {1.5pt}
+        }
+        网格划分数（N） & 误差（\%） \\
+        64      & 0.09630 \\
+        128     & 0.04811 \\
+        256     & 0.02204 
+    \end{tblr}
+    \caption{不同网格精度的收敛解误差}
+    \label{tab:r_avg-error}
+\end{table}

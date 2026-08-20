@@ -1,0 +1,126 @@
+%标题 作者 日期
+\title{\bf \LaTeX 学习笔记\\{\large 从入门到放弃}}
+\author{Lichy27682\thanks{authoremailaddress@email.address.edu.cn} \and 小伽利略 \and others}
+\date{2026-05-22}
+
+
+%页面设置
+\setlength{\parindent}{2em} %段落缩进
+%parindent = 2em %等价于上面
+\setlength{\parskip}{0.5em} %段落间距
+\linespread{1.3} %行距默认为1.3倍
+%\setstretch{1.5} %使用setspace宏包设置行距
+
+% Remark: 
+% 行距 = 倍率 * 基础行距
+% Word基础行距 = 1.3 * 字号
+% LaTeX基础行距 = 1.2 * 字号
+% 因此相同行距效果下 LaTeX倍率 = Word倍率 * (1.3 / 1.2) = Word倍率 * 1.0833
+
+%latex文档默认使用\flushbottom，即会自动拉伸行间距使内容充满页面高度，以此强制对齐每页底部。
+\raggedbottom %禁用页面底部对齐
+
+
+%设置页眉页脚样式
+\pagestyle{fancy}
+\fancyhf{} %清空页眉页脚样式
+\fancyhead[l]{\kaishu 学习笔记} %页眉左侧显示楷体“学习笔记”
+\fancyhf[ehr]{\leftmark} %偶数页眉右侧显示当前章节标题
+\fancyhf[ohr]{\rightmark} %奇数页眉右侧显示当前小节标题
+\cfoot{\thepage} %页码底部居中显示
+
+
+\setmainfont{Times New Roman} %设置正文字体
+%\setCJKmainfont[BoldFont = SimHei]{宋体} %中文字体默认为宋体
+
+\newcommand{\LA}{\raggedright\arraybackslash} %表格中左对齐
+\newcommand{\CA}{\centering\arraybackslash} %表格中居中对齐
+\newcommand{\RA}{\raggedleft\arraybackslash} %表格中右对齐
+
+
+%配置description环境
+\setlist[description]{
+    itemindent = -2em, %标签的额外缩进
+    leftmargin = 4em, %整个列表的左边界
+    %font = \kaishu %仅修改标签字体
+}
+% 标签起始位置 = leftmargin + itemindent
+% 描述起始位置 = leftmargin + labelwidth + labelsep
+\newcounter{descitem}
+\newcommand{\descitem}[2]{
+    \stepcounter{descitem}
+    \item[#1\thedescitem]{#2} %可以在此处仅修改描述字体
+}
+
+
+%更改\autoref{}的类型名称
+\renewcommand{\figureautorefname}{图}
+\renewcommand{\equationautorefname}{式}
+\renewcommand{\tableautorefname}{表}
+\renewcommand{\footnoteautorefname}{注}
+\renewcommand{\itemautorefname}{项}
+\renewcommand{\partautorefname}{篇}
+\renewcommand{\chapterautorefname}{章}
+\renewcommand{\sectionautorefname}{节}
+\renewcommand{\subsectionautorefname}{小节}
+\renewcommand{\subsubsectionautorefname}{小小节}
+\renewcommand{\appendixautorefname}{附录}
+\renewcommand{\paragraphautorefname}{段落}
+\renewcommand{\subparagraphautorefname}{子段落}
+\renewcommand{\FancyVerbLineautorefname}{行}
+%自定义指令
+\newcommand{\equationref}[1]{方程（\ref{#1}）}
+
+
+%amsthm并不提供死板的环境，而是提供创建和管理环境的完整工具链
+%\newtheorem{环境名}[计数器]{显示名}[编号层次] 
+\newtheorem{definition}{Defn.}
+\newtheorem{theorem}{Thm.}[section] %按节编号
+\newtheorem{lemma}{Lem.}
+\newtheorem{corollary}{Cor.}
+\newtheorem{example}{Example}
+\newtheorem{algorithm}{Algorithm}
+
+\crefname{definition}{\itshape Defn.}{Defns.}
+\crefname{theorem}{\itshape Thm.}{Thms.}
+\crefname{lemma}{\itshape Lem.}{Lems.}
+\crefname{corollary}{\itshape Cor.}{Cors.}
+\crefname{example}{\itshape Ex.}{Exs.}
+\crefname{algorithm}{\itshape Algo.}{Algos.}
+
+
+%参考文献设置(可合并到\usepackage中)
+% \bibliographystyle{gbt7714-numerical} %使用GBT7714-2015样式的参考文献数据库文件
+
+
+%索引设置
+%注意：\makeindex是导言区命令!!!
+\newcommand{\personindextitle}{人物索引} %声明变量
+\newcommand{\nounindextitle}{名词索引}
+\makeindex[name = {person}, title = {\personindextitle}] %从该命令开始收集文章中对应类别的索引
+\makeindex[name = {noun}, title = {\nounindextitle}]
+
+
+
+
+%%%%%%%%%%%%%%%%% ctex宏包（补充） %%%%%%%%%%%%%%%%%
+% ctex中的选项可分为3类
+% 1.只能作为宏包/文档类选项，需要在引入宏包/文档类时指定；
+% 2.只能通过ctex宏集提供的接口\ctexset{options}指定；
+% 3.上方两种方式均可的选项
+% 更多具体内容查询ctex宏包的pdf文档
+
+%e.g.
+\ctexset{
+    %autoindent = 0em, %默认为true(即2em)
+    today = big,    %默认为small
+    %abstractname = {摘\quad 要},
+    bibname = {参考文献},
+    part/name = {第,章},    %将part的标题改为"第一章"...
+    section = {
+        name = {,、},
+        number = \chinese{section},  %将section标题改为“一、”...
+        format += {\bfseries}    %注意要用“+=”!!!，因为使用format会舍弃原本的所有格式，因此要用自增
+        %如果是更复杂的命令可以考虑 format += \自定义指令(使用newcommand定义)
+    }
+}
